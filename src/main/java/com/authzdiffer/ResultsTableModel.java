@@ -1,0 +1,53 @@
+package com.authzdiffer;
+
+import javax.swing.table.AbstractTableModel;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ResultsTableModel extends AbstractTableModel {
+
+    private final List<ReplayResult> results = new ArrayList<>();
+    private final String[] columns = {
+            "#", "Method", "Path", "Profile", "Original", "Replayed", "Verdict"
+    };
+
+    public synchronized void addResult(ReplayResult result) {
+        results.add(result);
+        int row = results.size() - 1;
+        fireTableRowsInserted(row, row);
+    }
+
+    public synchronized ReplayResult getResult(int rowIndex) {
+        return results.get(rowIndex);
+    }
+
+    @Override
+    public synchronized int getRowCount() {
+        return results.size();
+    }
+
+    @Override
+    public int getColumnCount() {
+        return columns.length;
+    }
+
+    @Override
+    public String getColumnName(int column) {
+        return columns[column];
+    }
+
+    @Override
+    public synchronized Object getValueAt(int rowIndex, int columnIndex) {
+        ReplayResult r = results.get(rowIndex);
+        return switch (columnIndex) {
+            case 0 -> rowIndex + 1;
+            case 1 -> r.getMethod();
+            case 2 -> r.getPath();
+            case 3 -> r.getProfileName();
+            case 4 -> r.getOriginalStatus();
+            case 5 -> r.getReplayedStatus();
+            case 6 -> r.getVerdict();
+            default -> "";
+        };
+    }
+}
