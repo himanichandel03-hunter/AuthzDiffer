@@ -7,8 +7,11 @@ import burp.api.montoya.ui.contextmenu.ContextMenuItemsProvider;
 import burp.api.montoya.http.message.requests.HttpRequest;
 
 import javax.swing.JMenuItem;
+import javax.swing.JMenu;
+import javax.swing.JOptionPane;
 import java.awt.Component;
 import java.util.List;
+
 
 public class ReplayContextMenu implements ContextMenuItemsProvider {
 
@@ -34,33 +37,39 @@ public class ReplayContextMenu implements ContextMenuItemsProvider {
             return List.of();
         }
 
-        JMenuItem replayItem = new JMenuItem("Authz Differ: replay as Unauthenticated");
-        replayItem.addActionListener(e -> replaySelected(selected, unauthenticated));
+        JMenu replayMenu = new JMenu("Authz Differ: replay as");
 
-        JMenuItem saveItem = new JMenuItem("Authz Differ: save credentials as User B");
-        saveItem.addActionListener(e -> saveAsUserB(selected.get(0)));
+        JMenuItem unauthItem = new JMenuItem("Unauthenticated");
+        unauthItem.addActionListener(e -> replaySelected(selected, unauthenticated));
+        replayMenu.add(unauthItem);
 
-        JMenuItem replayAsB = new JMenuItem("Authz Differ: replay as User B");
-        replayAsB.addActionListener(e -> {
-            if (profiles.hasUserB()) {
-                replaySelected(selected, profiles.getUserB());
-            } else {
-                api.logging().logToOutput("No User B saved yet. Use 'save credentials as User B' first.");
-            }
-        });
+        for (AuthProfile profile : profiles.all()) {
+            JMenuItem item = new JMenuItem(profile.getName());
+            item.addActionListener(e -> replaySelected(selected, profile));
+            replayMenu.add(item);
+        }
 
-        return List.of(replayItem, saveItem, replayAsB);
+        JMenuItem saveItem = new JMenuItem("Authz Differ: save credentials as profile...");
+        saveItem.addActionListener(e -> saveProfile(selected.get(0)));
+
+        return List.of(replayMenu, saveItem);
     }
+    private void saveProfile(HttpRequestResponse source) {
+        String name = JOptionPane.showInputDialog(
+                null, "Profile name (for example Admin or Normal user):",
+                "Save profile", JOptionPane.QUESTION_MESSAGE);
+        if (name == null || name.isBlank()) {
+            return;
+        }
 
-    private void saveAsUserB(HttpRequestResponse source) {
         HttpRequest request = source.request();
         String cookie = request.hasHeader("Cookie") ? request.headerValue("Cookie") : null;
         String authorization = request.hasHeader("Authorization") ? request.headerValue("Authorization") : null;
 
-        profiles.setUserB(new AuthProfile("User B", cookie, authorization));
+        profiles.save(new AuthProfile(name.trim(), cookie, authorization));
 
         api.logging().logToOutput(
-                "Saved User B profile | cookie: " + (cookie != null)
+                "Saved profile '" + name.trim() + "' | cookie: " + (cookie != null)
                         + " | authorization: " + (authorization != null)
         );
     }

@@ -1,18 +1,23 @@
 package com.authzdiffer;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentSkipListMap;
+
 public class ProfileStore {
 
-    private volatile AuthProfile userB;
+    private final Map<String, AuthProfile> profiles = new ConcurrentSkipListMap<>();
 
-    public void setUserB(AuthProfile profile) {
-        this.userB = profile;
+    public void save(AuthProfile profile) {
+        profiles.put(profile.getName(), profile);
     }
 
-    public AuthProfile getUserB() {
-        return userB;
+    public List<AuthProfile> all() {
+        return new ArrayList<>(profiles.values());
     }
 
-    public boolean hasUserB() {
-        return userB != null;
+    public boolean isEmpty() {
+        return profiles.isEmpty();
     }
 }
