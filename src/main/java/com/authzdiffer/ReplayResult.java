@@ -35,4 +35,14 @@ public class ReplayResult {
     public ResponseComparator.Verdict getVerdict() { return verdict; }
     public HttpRequestResponse getOriginal() { return original; }
     public HttpRequestResponse getReplayed() { return replayed; }
+    private String sensitiveHints;
+
+    public synchronized String getSensitiveHints(ResponseComparator comparator) {
+        if (sensitiveHints == null) {
+            sensitiveHints = replayed.hasResponse()
+                    ? String.join(", ", comparator.sensitiveHints(replayed.response()))
+                    : "";
+        }
+        return sensitiveHints;
+    }
 }

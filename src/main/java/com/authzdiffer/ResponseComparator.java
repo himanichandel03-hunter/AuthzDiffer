@@ -1,6 +1,8 @@
 package com.authzdiffer;
 
 import burp.api.montoya.http.message.responses.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ResponseComparator {
 
@@ -9,6 +11,24 @@ public class ResponseComparator {
         POSSIBLE_ISSUE,
         NEEDS_REVIEW,
         NO_RESPONSE
+    }
+    private static final String[] SENSITIVE_KEYS = {
+            "email", "password", "token", "secret", "apikey", "api_key",
+            "address", "phone", "ssn", "creditcard"
+    };
+
+    public List<String> sensitiveHints(HttpResponse response) {
+        List<String> found = new ArrayList<>();
+        if (response == null) {
+            return found;
+        }
+        String body = response.bodyToString().toLowerCase();
+        for (String key : SENSITIVE_KEYS) {
+            if (body.contains("\"" + key + "\"")) {
+                found.add(key);
+            }
+        }
+        return found;
     }
 
     public Verdict compare(HttpResponse original, HttpResponse replayed) {

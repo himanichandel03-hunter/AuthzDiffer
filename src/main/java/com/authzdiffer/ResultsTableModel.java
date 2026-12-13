@@ -9,8 +9,9 @@ public class ResultsTableModel extends AbstractTableModel {
     private final List<ReplayResult> results = new ArrayList<>();
     private final String[] columns = {
             "#", "Method", "Path", "Profile", "Original", "Replayed",
-            "Orig. length", "Replay length", "Verdict"
+            "Orig. length", "Replay length", "Verdict", "Sensitive fields (hint)"
     };
+    private final ResponseComparator comparator = new ResponseComparator();
 
     public synchronized void addResult(ReplayResult result) {
         results.add(result);
@@ -67,6 +68,7 @@ public class ResultsTableModel extends AbstractTableModel {
             case 6 -> bodyLength(r.getOriginal());
             case 7 -> bodyLength(r.getReplayed());
             case 8 -> r.getVerdict().toString();
+            case 9 -> r.getSensitiveHints(comparator);
             default -> "";
         };
     }
