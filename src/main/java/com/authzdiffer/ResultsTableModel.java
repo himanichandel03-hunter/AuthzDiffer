@@ -8,7 +8,8 @@ public class ResultsTableModel extends AbstractTableModel {
 
     private final List<ReplayResult> results = new ArrayList<>();
     private final String[] columns = {
-            "#", "Method", "Path", "Profile", "Original", "Replayed", "Verdict"
+            "#", "Method", "Path", "Profile", "Original", "Replayed",
+            "Orig. length", "Replay length", "Verdict"
     };
 
     public synchronized void addResult(ReplayResult result) {
@@ -20,6 +21,7 @@ public class ResultsTableModel extends AbstractTableModel {
     public synchronized ReplayResult getResult(int rowIndex) {
         return results.get(rowIndex);
     }
+
     public synchronized void clear() {
         int size = results.size();
         if (size == 0) {
@@ -45,6 +47,14 @@ public class ResultsTableModel extends AbstractTableModel {
     }
 
     @Override
+    public Class<?> getColumnClass(int columnIndex) {
+        return switch (columnIndex) {
+            case 0, 4, 5, 6, 7 -> Integer.class;
+            default -> String.class;
+        };
+    }
+
+    @Override
     public synchronized Object getValueAt(int rowIndex, int columnIndex) {
         ReplayResult r = results.get(rowIndex);
         return switch (columnIndex) {
@@ -54,8 +64,14 @@ public class ResultsTableModel extends AbstractTableModel {
             case 3 -> r.getProfileName();
             case 4 -> r.getOriginalStatus();
             case 5 -> r.getReplayedStatus();
-            case 6 -> r.getVerdict();
+            case 6 -> bodyLength(r.getOriginal());
+            case 7 -> bodyLength(r.getReplayed());
+            case 8 -> r.getVerdict().toString();
             default -> "";
         };
+    }
+
+    private int bodyLength(burp.api.montoya.http.message.HttpRequestResponse exchange) {
+        return exchange.hasResponse() ? exchange.response().body().length() : 0;
     }
 }
