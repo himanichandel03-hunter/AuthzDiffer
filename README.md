@@ -35,7 +35,9 @@ Tested against OWASP Juice Shop in a local lab. Replaying one user's
 `GET /rest/basket/{id}` request with a second user's session returned the full
 basket, which confirms an IDOR (insecure direct object reference).
 
-![Authz Differ results](docs/screenshot.png)
+![Authz Differ results table](docs/screenshot1.png)
+
+![Replayed response showing another user's basket](docs/screenshot2.png)
 
 ## Limitations
 
