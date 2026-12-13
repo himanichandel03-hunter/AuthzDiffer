@@ -12,7 +12,6 @@ public class AuthzDiffer implements BurpExtension {
 
         montoyaApi.logging().logToOutput("Authz Differ has been successfully loaded!");
 
-        montoyaApi.http().registerHttpHandler(new RequestLogger(montoyaApi));
 
         ProfileStore profiles = new ProfileStore();
         ResultsPanel resultsPanel = new ResultsPanel(montoyaApi);
