@@ -12,6 +12,8 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
+import javax.swing.JButton;
+import java.awt.FlowLayout;
 
 public class ResultsPanel extends JPanel {
 
@@ -19,6 +21,7 @@ public class ResultsPanel extends JPanel {
     private final HttpRequestEditor replayedRequestViewer;
     private final HttpResponseEditor originalResponseViewer;
     private final HttpResponseEditor replayedResponseViewer;
+
 
     public ResultsPanel(MontoyaApi api) {
         super(new BorderLayout());
@@ -49,6 +52,11 @@ public class ResultsPanel extends JPanel {
         JSplitPane split = new JSplitPane(
                 JSplitPane.VERTICAL_SPLIT, new JScrollPane(table), details);
         split.setResizeWeight(0.4);
+        JButton clearButton = new JButton("Clear results");
+        clearButton.addActionListener(e -> model.clear());
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        toolbar.add(clearButton);
+        add(toolbar, BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
     }
 

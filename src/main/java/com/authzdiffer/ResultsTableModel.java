@@ -20,6 +20,14 @@ public class ResultsTableModel extends AbstractTableModel {
     public synchronized ReplayResult getResult(int rowIndex) {
         return results.get(rowIndex);
     }
+    public synchronized void clear() {
+        int size = results.size();
+        if (size == 0) {
+            return;
+        }
+        results.clear();
+        fireTableRowsDeleted(0, size - 1);
+    }
 
     @Override
     public synchronized int getRowCount() {
