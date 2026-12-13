@@ -87,10 +87,28 @@ public class ReplayContextMenu implements ContextMenuItemsProvider {
         // Unauthenticated profile: same identity only if the original had no credentials either
         return auth == null && cookie == null;
     }
+    private boolean isStaticFile(String path) {
+        String p = path.toLowerCase();
+        int q = p.indexOf('?');
+        if (q >= 0) {
+            p = p.substring(0, q);
+        }
+        for (String ext : new String[]{".js", ".css", ".png", ".jpg", ".jpeg", ".gif",
+                ".svg", ".ico", ".woff", ".woff2", ".ttf", ".avif", ".webp", ".map"}) {
+            if (p.endsWith(ext)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private void replaySelected(List<HttpRequestResponse> selected, AuthProfile profile) {
         new Thread(() -> {
             for (HttpRequestResponse original : selected) {
+                if (isStaticFile(original.request().path())) {
+                    api.logging().logToOutput("Skipped static file: " + original.request().path());
+                    continue;
+                }
                 HttpRequestResponse replayed = replayer.replay(original.request(), profile);
 
                 var originalResponse = original.hasResponse() ? original.response() : null;
