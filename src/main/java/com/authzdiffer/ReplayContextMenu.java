@@ -74,6 +74,20 @@ public class ReplayContextMenu implements ContextMenuItemsProvider {
         );
     }
 
+    private boolean isSameIdentity(HttpRequest request, AuthProfile profile) {
+        String auth = request.hasHeader("Authorization") ? request.headerValue("Authorization") : null;
+        String cookie = request.hasHeader("Cookie") ? request.headerValue("Cookie") : null;
+
+        if (profile.getAuthorization() != null) {
+            return profile.getAuthorization().equals(auth);
+        }
+        if (profile.getCookie() != null) {
+            return profile.getCookie().equals(cookie);
+        }
+        // Unauthenticated profile: same identity only if the original had no credentials either
+        return auth == null && cookie == null;
+    }
+
     private void replaySelected(List<HttpRequestResponse> selected, AuthProfile profile) {
         new Thread(() -> {
             for (HttpRequestResponse original : selected) {
@@ -82,7 +96,9 @@ public class ReplayContextMenu implements ContextMenuItemsProvider {
                 var originalResponse = original.hasResponse() ? original.response() : null;
                 var replayedResponse = replayed.hasResponse() ? replayed.response() : null;
 
-                ResponseComparator.Verdict verdict = comparator.compare(originalResponse, replayedResponse);
+                ResponseComparator.Verdict verdict = isSameIdentity(original.request(), profile)
+                        ? ResponseComparator.Verdict.SAME_IDENTITY
+                        : comparator.compare(originalResponse, replayedResponse);
 
                 String originalStatus = originalResponse != null
                         ? String.valueOf(originalResponse.statusCode()) : "none";

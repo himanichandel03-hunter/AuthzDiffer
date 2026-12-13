@@ -10,7 +10,8 @@ public class ResponseComparator {
         BLOCKED,
         POSSIBLE_ISSUE,
         NEEDS_REVIEW,
-        NO_RESPONSE
+        NO_RESPONSE,
+        SAME_IDENTITY
     }
     private static final String[] SENSITIVE_KEYS = {
             "email", "password", "token", "secret", "apikey", "api_key",
